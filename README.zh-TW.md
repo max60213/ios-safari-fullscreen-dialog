@@ -6,6 +6,10 @@
 
 **[線上範例](https://max60213.github.io/ios-safari-fullscreen-dialog/)**（請用 iPhone 開啟）
 
+<img src="docs/demo.gif" alt="開啟、堆疊、關閉與捲動" width="300">
+
+<img src="docs/dialog.png" alt="長表單" width="260"> <img src="docs/stacked.png" alt="三層彈窗" width="260">
+
 ## 問題
 
 iOS 26 之後，Safari 的工具列是半透明的，看得到後面的網頁。但 `position: fixed` 的遮罩或 `showModal()` 彈窗不行：Safari 會在工具列處裁掉它，上下各留一條色塊，長內容也會被切掉。

@@ -6,6 +6,10 @@ A full-screen dialog whose backdrop and content reach behind the iOS Safari stat
 
 **[Live demo](https://max60213.github.io/ios-safari-fullscreen-dialog/)** (open it on an iPhone)
 
+<img src="docs/demo.gif" alt="Opening, stacking, closing and scrolling" width="300">
+
+<img src="docs/dialog.png" alt="A long form" width="260"> <img src="docs/stacked.png" alt="Three stacked dialogs" width="260">
+
 ## The problem
 
 On iOS 26 and later, the Safari bars are translucent and the page shows through them. A `position: fixed` overlay or a `showModal()` dialog does not: Safari clips it at the bars, which leaves solid bands above and below, and long content is cut off.
