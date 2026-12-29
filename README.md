@@ -58,10 +58,11 @@ python3 -m http.server 8000
 ```
 
 - Close with `data-dialog-close`, a backdrop tap, Esc, or `<form method="dialog">`.
-- Open another `data-sheet-dialog` from inside a dialog to stack them. Lower cards shrink, move up and dim; the page itself is dimmed only once.
+- Open another `data-sheet-dialog` from inside a dialog to stack them. Covered cards move up and shrink; upper layers add only a light extra dim.
 - Opening slides the card up and fades the backdrop in; closing reverses it, and the page and focus are restored afterwards. With `prefers-reduced-motion`, there is no animation.
 - From code: `openSheetDialog(idOrElement)` and `closeSheetDialog(element?)`. Do not call `showModal()` yourself.
-- Theming: `--sheet-backdrop`, `--sheet-tint`, `--sheet-page-bg`, `--sheet-card-bg`, `--sheet-card-color`, `--sheet-width`, `--sheet-duration`.
+- Theming: `--sheet-backdrop`, `--sheet-tint`, `--sheet-page-bg`, `--sheet-card-bg`, `--sheet-card-color`, `--sheet-width`, `--sheet-backdrop-stacked`, `--sheet-max-shift`, `--sheet-duration`, `--sheet-ease`.
+- Add `data-sheet-header` to a sticky header to cover the strip above it while a dialog is open.
 
 ### Astro
 

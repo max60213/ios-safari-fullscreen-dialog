@@ -6,12 +6,15 @@
 //
 // Importing this module once is enough; all listeners are delegated to document/window.
 
+import './dialog-stack.js'
+
 const EXTRA = 120 // how far the frozen page extends past each edge of the screen
 
 const stack = [] // { dialog, opener, native }
 let savedY = 0
 let timer = 0
 let blinkTimer = 0
+let openingUntil = 0 // until then alignOpening() owns the scroll position
 let touching = false
 let byKeyboard = false
 let undo = []
@@ -73,24 +76,26 @@ function pin({ el, rect, fixed, style }) {
 }
 
 // Safari keeps painting the status bar with the colour of a sticky header, even after the header is
-// no longer sticky. Hiding it for a moment makes Safari sample again; a copy stands in meanwhile,
-// so nothing visibly blinks.
+// no longer sticky (visibility: hidden is not enough). Removing it from layout makes Safari sample again.
+// A copy stands in meanwhile: it was never sticky, so it is not sampled, and nothing visibly blinks.
 function dropStatusBarTint(pinned) {
-  const atTop = pinned.filter(({ rect }) => rect.top <= 1 && rect.bottom > 0 && rect.width >= innerWidth * 0.9)
+  // A cloned canvas would be blank, and a canvas does not affect the sampling
+  const atTop = pinned.filter(
+    ({ el, rect }) => el.tagName !== 'CANVAS' && rect.top <= 1 && rect.bottom > 0 && rect.width >= innerWidth * 0.9,
+  )
   const restores = atTop.map(({ el }) => {
-    const copy = el.cloneNode(true)
-    for (const node of [copy, ...copy.querySelectorAll('[id]')]) node.removeAttribute('id')
-    copy.setAttribute('aria-hidden', 'true')
-    el.after(copy)
+    const stand = el.cloneNode(true)
+    stand.inert = true
     const { display } = el.style
+    el.before(stand)
     el.style.setProperty('display', 'none', 'important')
     return () => {
+      stand.remove()
       el.style.display = display
-      copy.remove()
     }
   })
   const restore = () => restores.splice(0).forEach((fn) => fn())
-  undo.push(restore)
+  undo.push(restore) // also removes the copy if the dialog closes early
   blinkTimer = setTimeout(restore, 150)
 }
 
@@ -137,8 +142,6 @@ export function openSheetDialog(target, opener = null) {
   const dialog = typeof target === 'string' ? document.getElementById(target) : target
   if (!dialog || dialog.open) return
 
-  if (stack.some((layer) => layer.dialog.hasAttribute('data-closing'))) return
-
   const parent = top()
   // A dialog opened on top of an in-page dialog has to be in-page too
   const native = parent ? parent.native : !wantsSheet(dialog)
@@ -147,7 +150,6 @@ export function openSheetDialog(target, opener = null) {
 
   if (native) {
     dialog.showModal()
-    restack()
     return
   }
 
@@ -167,26 +169,10 @@ export function openSheetDialog(target, opener = null) {
   dialog.style.zIndex = String(10000 + stack.length)
   dialog.setAttribute('aria-modal', 'true')
   dialog.show()
-  restack()
   dialog.focus({ preventScroll: true })
   scroller(dialog).scrollTop = 0
   afterShow?.()
-}
-
-// Tells every open dialog how many are above it, for the depth effect
-function restack() {
-  const live = stack.filter((layer) => !layer.dialog.hasAttribute('data-closing'))
-  live.forEach(({ dialog }, i) => {
-    const depth = live.length - 1 - i
-    const card = scroller(dialog).firstElementChild
-    // Scale around the part of the card that is on screen, measured once when it first gets covered
-    if (depth && !dialog.style.getPropertyValue('--sheet-origin-y')) {
-      const hidden = Math.max(0, scroller(dialog).scrollTop - card.offsetTop)
-      dialog.style.setProperty('--sheet-origin-y', `${hidden}px`)
-    }
-    dialog.style.setProperty('--sheet-depth', depth)
-    dialog.toggleAttribute('data-stacked', i > 0)
-  })
+  if (afterShow) alignOpening()
 }
 
 // Without an argument, closes the topmost dialog. Form contents are kept.
@@ -199,7 +185,6 @@ export function closeSheetDialog(target = top()?.dialog, animate = true) {
 
   const leaving = stack.slice(index).map((layer) => layer.dialog)
   leaving.forEach((dialog) => dialog.setAttribute('data-closing', ''))
-  restack()
   const running = leaving.flatMap((dialog) => dialog.getAnimations({ subtree: true }))
   if (!running.length) return remove(target)
   // With a time limit: animations do not advance in a background tab
@@ -215,8 +200,7 @@ function remove(target) {
   while (stack.length > index) {
     const { dialog, opener, native } = stack.pop()
     if (dialog.open) dialog.close()
-    for (const name of ['data-closing', 'data-stacked']) dialog.removeAttribute(name)
-    for (const name of ['--sheet-depth', '--sheet-origin-y']) dialog.style.removeProperty(name)
+    dialog.removeAttribute('data-closing')
     if (!native) {
       delete dialog.dataset.sheet
       dialog.style.zIndex = ''
@@ -230,13 +214,25 @@ function remove(target) {
     }
     giveBack(opener, top()?.dialog)
   }
-  restack()
+}
+
+// The first scrollTo on iOS can stop halfway, which makes the dialog jump up and then drop.
+// Keep correcting it on every frame while the dialog is opening.
+function alignOpening() {
+  openingUntil = performance.now() + 500
+  const step = () => {
+    if (!sheetActive() || touching) return
+    if (scrollY !== EXTRA) scrollTo({ top: EXTRA, behavior: 'instant' })
+    if (performance.now() < openingUntil) requestAnimationFrame(step)
+    else settle()
+  }
+  requestAnimationFrame(step)
 }
 
 // The document should rest at EXTRA. If Safari hands a gesture to the page, glide back afterwards.
 function settle() {
   clearTimeout(timer)
-  if (!sheetActive()) return
+  if (!sheetActive() || performance.now() < openingUntil) return
   timer = setTimeout(() => {
     if (!sheetActive() || touching || document.activeElement?.matches('input, textarea, select')) return
     const off = scrollY - EXTRA
@@ -305,7 +301,9 @@ document.addEventListener(
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || e.isComposing || !sheetActive() || document.querySelector('dialog:modal')) return
   e.preventDefault()
-  closeSheetDialog()
+  // While the top one is sliding out, Esc goes on to the next
+  const next = [...stack].reverse().find((layer) => !layer.dialog.hasAttribute('data-closing'))
+  closeSheetDialog(next?.dialog)
 })
 
 addEventListener('scroll', settle, { passive: true })

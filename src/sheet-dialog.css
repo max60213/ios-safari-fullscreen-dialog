@@ -1,4 +1,4 @@
-/* Theming: --sheet-backdrop, --sheet-tint, --sheet-page-bg, --sheet-card-bg, --sheet-card-color, --sheet-width, --sheet-duration */
+/* Theming: --sheet-backdrop, --sheet-tint, --sheet-page-bg, --sheet-card-bg, --sheet-card-color, --sheet-width, --sheet-backdrop-stacked, --sheet-max-shift, --sheet-duration, --sheet-ease */
 
 .sheet-dialog {
   position: fixed;
@@ -41,10 +41,10 @@
   inset: 0;
   background: var(--sheet-backdrop, rgb(0 0 0 / 0.5));
 }
-/* Only the first layer dims the page, so stacking dialogs does not get darker and darker */
+/* Upper layers dim much less, so stacking does not turn the page black */
 .sheet-dialog[data-stacked]::before,
 .sheet-dialog[data-stacked]::backdrop {
-  background: transparent;
+  background: var(--sheet-backdrop-stacked, rgb(0 0 0 / 0.2));
 }
 
 .sheet-dialog__scroll {
@@ -83,14 +83,11 @@
   background: var(--sheet-card-bg, #fff);
   color: var(--sheet-card-color, #000);
   text-align: left;
-  /* Depth: a card shrinks, moves up and dims for every dialog above it */
-  transform: translateY(calc(var(--sheet-depth, 0) * -14px)) scale(calc(1 - var(--sheet-depth, 0) * 0.05));
-  transform-origin: 50% var(--sheet-origin-y, 0px);
-  filter: brightness(calc(1 - var(--sheet-depth, 0) * 0.15));
-}
-.sheet-dialog[data-stacked] .sheet-dialog__card {
-  margin-top: max(32px, calc((100dvh - 100%) / 2));
-  box-shadow: 0 -4px 32px rgb(0 0 0 / 0.25);
+  /* Depth: a covered card moves up and shrinks. Each further layer adds half as much shift and 5% less width.
+     This uses transform, apart from the translate used by enter and exit, so both can run together. */
+  transform-origin: 50% var(--sheet-origin-y, 50%);
+  transform: translateY(calc(-1 * var(--sheet-max-shift, 24px) * (1 - pow(0.5, var(--sheet-depth, 0)))))
+    scale(pow(0.95, var(--sheet-depth, 0)));
 }
 
 .sheet-dialog__close {
@@ -156,46 +153,57 @@ html.sheet-open .sheet-root__page {
   top: var(--sheet-top);
 }
 
+/* Opt in with data-sheet-header: covers what would show above a no-longer-sticky header, behind the status bar */
+html.sheet-open [data-sheet-header]::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: var(--sheet-page-bg, #fff);
+}
+
+.sheet-dialog[data-closing] {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .sheet-dialog__card {
-    transition:
-      transform var(--sheet-duration, 0.3s) ease,
-      filter var(--sheet-duration, 0.3s) ease;
-  }
-  .sheet-dialog[open] .sheet-dialog__card {
-    animation: sheet-slide-in var(--sheet-duration, 0.3s) ease-out;
-  }
   .sheet-dialog[open]::before,
   .sheet-dialog[open]::backdrop {
-    animation: sheet-fade-in var(--sheet-duration, 0.3s) ease-out;
+    animation: sheet-dim var(--sheet-duration, 0.3s) ease-in-out;
+    transition: background-color var(--sheet-duration, 0.3s) ease-in-out;
   }
-  .sheet-dialog[open][data-closing] .sheet-dialog__card {
-    animation: sheet-slide-out var(--sheet-duration, 0.3s) ease-in forwards;
+  /* First layer on iOS: Safari paints the status bar itself and needs about 0.1s to fade after the header
+     stops being sticky. Start dimming after that, so the two do not drift apart. */
+  .sheet-dialog[open][data-sheet='']::before {
+    animation-delay: 0.12s;
+    animation-fill-mode: backwards;
   }
   .sheet-dialog[open][data-closing]::before,
   .sheet-dialog[open][data-closing]::backdrop {
-    animation: sheet-fade-out var(--sheet-duration, 0.3s) ease-in forwards;
+    background-color: transparent;
   }
-  @keyframes sheet-slide-in {
+  @keyframes sheet-dim {
     from {
+      background-color: transparent;
+    }
+  }
+
+  .sheet-dialog .sheet-dialog__card {
+    transition:
+      opacity var(--sheet-duration, 0.3s) ease-in-out,
+      translate 0.4s var(--sheet-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform 0.4s var(--sheet-ease, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .sheet-dialog[open] .sheet-dialog__card {
+    @starting-style {
       opacity: 0;
       translate: 0 80px;
     }
   }
-  @keyframes sheet-slide-out {
-    to {
-      opacity: 0;
-      translate: 0 80px;
-    }
-  }
-  @keyframes sheet-fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes sheet-fade-out {
-    to {
-      opacity: 0;
-    }
+  .sheet-dialog[open][data-closing] .sheet-dialog__card {
+    opacity: 0;
+    translate: 0 80px;
   }
 }
