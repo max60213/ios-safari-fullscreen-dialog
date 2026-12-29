@@ -61,10 +61,11 @@ Astro：版型內容用 `astro/SheetRoot.astro` 包住，彈窗用 `astro/SheetD
 
 ## 驗證範圍
 
+- iPhone 實機。
 - iPhone 17 模擬器（iOS 27）：頂端與中段開啟、長表單捲動、三層彈窗、進出場動畫、關閉。
 - 桌機 Chromium：原生模式與強制 iOS 模式。
 
-**未驗證：** 實機、螢幕鍵盤、VoiceOver、轉向、Android，以及這個目錄結構下的 Astro 元件。
+**未驗證：** 螢幕鍵盤、VoiceOver、轉向、Android，以及這個目錄結構下的 Astro 元件。
 
 ## 授權
 
