@@ -4,6 +4,8 @@
 
 讓全螢幕彈窗的遮罩和內容延伸到 iOS Safari 狀態列與網址列後面。支援多層彈窗、景深效果與進出場動畫。沒有相依套件，純 JavaScript 與 CSS，另附 Astro 元件。
 
+**[線上範例](https://max60213.github.io/ios-safari-fullscreen-dialog/)**（請用 iPhone 開啟）
+
 ## 問題
 
 iOS 26 之後，Safari 的工具列是半透明的，看得到後面的網頁。但 `position: fixed` 的遮罩或 `showModal()` 彈窗不行：Safari 會在工具列處裁掉它，上下各留一條色塊，長內容也會被切掉。

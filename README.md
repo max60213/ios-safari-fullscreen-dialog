@@ -4,6 +4,8 @@ English | [繁體中文](README.zh-TW.md)
 
 A full-screen dialog whose backdrop and content reach behind the iOS Safari status bar and address bar. It stacks: dialogs can open other dialogs, with a depth effect and enter and exit transitions. No dependencies. Plain JavaScript and CSS, with optional Astro wrappers.
 
+**[Live demo](https://max60213.github.io/ios-safari-fullscreen-dialog/)** (open it on an iPhone)
+
 ## The problem
 
 On iOS 26 and later, the Safari bars are translucent and the page shows through them. A `position: fixed` overlay or a `showModal()` dialog does not: Safari clips it at the bars, which leaves solid bands above and below, and long content is cut off.
