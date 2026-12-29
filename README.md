@@ -84,7 +84,7 @@ Wrap your layout content in `astro/SheetRoot.astro`, then use `astro/SheetDialog
 ## Tested
 
 - A real iPhone 16 Pro, iOS 27.4 beta.
-- iPhone 17 simulator, iOS 27: opening from the top and mid-page, scrolling a long form, three stacked dialogs, the transitions, closing.
+- iPhone 17 simulator, iOS 27.0: opening from the top and mid-page, scrolling a long form, three stacked dialogs, the transitions, closing.
 - Desktop Chromium: native mode, and forced sheet mode.
 
 **Not tested:** the on-screen keyboard, VoiceOver, rotation, Android, and the Astro wrappers in this exact repository layout.
