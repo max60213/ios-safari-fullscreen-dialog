@@ -1,0 +1,27 @@
+---
+// Open with data-dialog-open="<id>", close with data-dialog-close.
+import '../src/sheet-dialog.css';
+
+interface Props {
+  id: string;
+  label: string; // accessible name
+  class?: string;
+  mode?: 'auto' | 'sheet' | 'modal'; // 'sheet' and 'modal' are for debugging
+}
+const { id, label, class: className, mode = 'auto' } = Astro.props;
+---
+
+<dialog id={id} class:list={['sheet-dialog', className]} aria-label={label} tabindex="-1" autofocus data-sheet-dialog data-sheet-mode={mode}>
+  <div class="sheet-dialog__scroll" data-sheet-scroll>
+    <div class="sheet-dialog__card">
+      <button type="button" class="sheet-dialog__close" data-dialog-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" /></svg>
+      </button>
+      <slot />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import '../src/sheet-dialog.js';
+</script>

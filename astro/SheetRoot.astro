@@ -1,0 +1,12 @@
+---
+// Wrap the whole page content once, in your layout. Both wrappers are display: contents while closed.
+import '../src/sheet-dialog.css';
+---
+
+<div class="sheet-root" data-sheet-root>
+  <div class="sheet-root__bg" data-sheet-bg>
+    <div class="sheet-root__page" data-sheet-page>
+      <slot />
+    </div>
+  </div>
+</div>

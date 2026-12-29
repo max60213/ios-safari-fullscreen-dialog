@@ -1,0 +1,201 @@
+/* Theming: --sheet-backdrop, --sheet-tint, --sheet-page-bg, --sheet-card-bg, --sheet-card-color, --sheet-width, --sheet-duration */
+
+.sheet-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+}
+.sheet-dialog:focus {
+  outline: none;
+}
+.sheet-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sheet-dialog::backdrop {
+  background: var(--sheet-backdrop, rgb(0 0 0 / 0.5));
+}
+
+/* iOS: non-modal, in the document flow, taller than the screen. Not fixed and not showModal():
+   Safari clips those at the status bar and the address bar. */
+.sheet-dialog[data-sheet] {
+  position: absolute;
+  height: 100%;
+}
+/* The dim is painted by a pseudo element: a background on the in-page <dialog> itself
+   gets painted twice on iOS Safari, which turns 50% black into 75%. */
+.sheet-dialog[data-sheet]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sheet-backdrop, rgb(0 0 0 / 0.5));
+}
+/* Only the first layer dims the page, so stacking dialogs does not get darker and darker */
+.sheet-dialog[data-stacked]::before,
+.sheet-dialog[data-stacked]::backdrop {
+  background: transparent;
+}
+
+.sheet-dialog__scroll {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 24px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 120px of each side is off screen */
+.sheet-dialog[data-sheet] .sheet-dialog__scroll {
+  padding: calc(144px + env(safe-area-inset-top, 0px)) 16px calc(168px + env(safe-area-inset-bottom, 0px));
+}
+/* Always 1px scrollable, so that gestures on short content do not reach the page */
+.sheet-dialog[data-sheet] .sheet-dialog__scroll::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 1px;
+  height: 1px;
+}
+
+.sheet-dialog__card {
+  position: relative;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--sheet-width, 500px);
+  margin: auto;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--sheet-card-bg, #fff);
+  color: var(--sheet-card-color, #000);
+  text-align: left;
+  /* Depth: a card shrinks, moves up and dims for every dialog above it */
+  transform: translateY(calc(var(--sheet-depth, 0) * -14px)) scale(calc(1 - var(--sheet-depth, 0) * 0.05));
+  transform-origin: 50% var(--sheet-origin-y, 0px);
+  filter: brightness(calc(1 - var(--sheet-depth, 0) * 0.15));
+}
+.sheet-dialog[data-stacked] .sheet-dialog__card {
+  margin-top: max(32px, calc((100dvh - 100%) / 2));
+  box-shadow: 0 -4px 32px rgb(0 0 0 / 0.25);
+}
+
+.sheet-dialog__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+html:has(dialog.sheet-dialog[open]) {
+  overflow: hidden;
+}
+
+.sheet-root,
+.sheet-root__bg,
+.sheet-root__page {
+  display: contents;
+}
+
+/* The page while an in-page dialog is open. !important is needed to beat site-wide styles. */
+html.sheet-open {
+  overflow: visible !important;
+  overscroll-behavior: none;
+  scroll-behavior: auto !important;
+}
+html.sheet-open,
+html.sheet-open body {
+  background: var(--sheet-tint, #333) !important;
+}
+html.sheet-open body {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+html.sheet-open .sheet-root {
+  display: block;
+  position: relative;
+  height: calc(100lvh + 240px);
+  overflow: clip;
+}
+html.sheet-open .sheet-root__bg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: var(--sheet-page-bg, #fff);
+}
+html.sheet-open .sheet-root__page {
+  display: block;
+  position: relative;
+  top: var(--sheet-top);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dialog__card {
+    transition:
+      transform var(--sheet-duration, 0.3s) ease,
+      filter var(--sheet-duration, 0.3s) ease;
+  }
+  .sheet-dialog[open] .sheet-dialog__card {
+    animation: sheet-slide-in var(--sheet-duration, 0.3s) ease-out;
+  }
+  .sheet-dialog[open]::before,
+  .sheet-dialog[open]::backdrop {
+    animation: sheet-fade-in var(--sheet-duration, 0.3s) ease-out;
+  }
+  .sheet-dialog[open][data-closing] .sheet-dialog__card {
+    animation: sheet-slide-out var(--sheet-duration, 0.3s) ease-in forwards;
+  }
+  .sheet-dialog[open][data-closing]::before,
+  .sheet-dialog[open][data-closing]::backdrop {
+    animation: sheet-fade-out var(--sheet-duration, 0.3s) ease-in forwards;
+  }
+  @keyframes sheet-slide-in {
+    from {
+      opacity: 0;
+      translate: 0 80px;
+    }
+  }
+  @keyframes sheet-slide-out {
+    to {
+      opacity: 0;
+      translate: 0 80px;
+    }
+  }
+  @keyframes sheet-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+}
