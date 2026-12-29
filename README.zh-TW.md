@@ -42,7 +42,7 @@ HTML 結構與範例見 [README.md 的 Usage](README.md#usage)，重點如下：
 - 開啟時卡片上滑、遮罩淡入；關閉時反向播放，播完才還原頁面與焦點。系統開啟「減少動態效果」時不播動畫。
 - 程式呼叫用 `openSheetDialog()`、`closeSheetDialog()`，不要自己呼叫 `showModal()`。
 - 樣式變數：`--sheet-backdrop`、`--sheet-tint`、`--sheet-page-bg`、`--sheet-card-bg`、`--sheet-card-color`、`--sheet-width`、`--sheet-backdrop-stacked`、`--sheet-max-shift`、`--sheet-duration`、`--sheet-ease`。
-- 在黏頂導覽列加 `data-sheet-header`，開彈窗時會蓋住它上方露出的那一條。
+- 在頁面頂端的黏頂導覽列加 `data-sheet-header`，它的底色會往上多延伸 200px（畫面外），狀態列後面不會透出內容。可用 `--sheet-header-bg`、`--sheet-header-extend` 調整。
 
 Astro：版型內容用 `astro/SheetRoot.astro` 包住，彈窗用 `astro/SheetDialog.astro`（`id`、`label`、`class`、`mode`）。`astro/` 與 `src/` 要放在同一層。
 

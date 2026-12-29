@@ -1,4 +1,5 @@
-/* Theming: --sheet-backdrop, --sheet-tint, --sheet-page-bg, --sheet-card-bg, --sheet-card-color, --sheet-width, --sheet-backdrop-stacked, --sheet-max-shift, --sheet-duration, --sheet-ease */
+/* Theming: --sheet-backdrop, --sheet-tint, --sheet-page-bg, --sheet-card-bg, --sheet-card-color, --sheet-width, --sheet-backdrop-stacked, --sheet-max-shift, --sheet-duration, --sheet-ease,
+   --sheet-header-bg, --sheet-header-extend */
 
 .sheet-dialog {
   position: fixed;
@@ -153,15 +154,16 @@ html.sheet-open .sheet-root__page {
   top: var(--sheet-top);
 }
 
-/* Opt in with data-sheet-header: covers what would show above a no-longer-sticky header, behind the status bar */
-html.sheet-open [data-sheet-header]::before {
+/* Opt in with data-sheet-header on a sticky header at the top of the page: a spare strip above it, off screen,
+   so nothing shows through behind the status bar while scrolling, rubber-banding or with a dialog open */
+[data-sheet-header]::before {
   content: '';
   position: absolute;
   bottom: 100%;
   left: 0;
   right: 0;
-  height: 120px;
-  background: var(--sheet-page-bg, #fff);
+  height: var(--sheet-header-extend, 200px);
+  background: var(--sheet-header-bg, var(--sheet-page-bg, #fff));
 }
 
 .sheet-dialog[data-closing] {

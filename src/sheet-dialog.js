@@ -83,16 +83,13 @@ function dropStatusBarTint(pinned) {
   const atTop = pinned.filter(
     ({ el, rect }) => el.tagName !== 'CANVAS' && rect.top <= 1 && rect.bottom > 0 && rect.width >= innerWidth * 0.9,
   )
+  // The copy replaces the element instead of sitting next to it: an extra sibling would shift
+  // :nth-child() styles across the page for a moment
   const restores = atTop.map(({ el }) => {
     const stand = el.cloneNode(true)
     stand.inert = true
-    const { display } = el.style
-    el.before(stand)
-    el.style.setProperty('display', 'none', 'important')
-    return () => {
-      stand.remove()
-      el.style.display = display
-    }
+    el.replaceWith(stand)
+    return () => stand.replaceWith(el)
   })
   const restore = () => restores.splice(0).forEach((fn) => fn())
   undo.push(restore) // also removes the copy if the dialog closes early
