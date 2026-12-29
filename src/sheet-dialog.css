@@ -16,6 +16,7 @@
   background: transparent;
   color: inherit;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent; /* no grey box flashing over tapped buttons on iOS */
 }
 .sheet-dialog:focus {
   outline: none;
