@@ -6,7 +6,7 @@
 
 **[線上範例](https://max60213.github.io/ios-safari-fullscreen-dialog/)**（請用 iPhone 開啟）
 
-https://github.com/user-attachments/assets/ae367695-cb4b-45b2-9647-1d0200a87e59
+https://github.com/user-attachments/assets/e60a225e-ce44-40f2-af9b-6d84e168b833
 
 <img src="docs/dialog.png" alt="長表單" width="260"> <img src="docs/stacked.png" alt="三層彈窗" width="260">
 
