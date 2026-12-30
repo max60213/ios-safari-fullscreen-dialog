@@ -1,5 +1,5 @@
 /* Theming: --sheet-backdrop, --sheet-tint, --sheet-page-bg, --sheet-card-bg, --sheet-card-color, --sheet-width, --sheet-backdrop-stacked, --sheet-max-shift, --sheet-duration, --sheet-ease,
-   --sheet-header-bg, --sheet-header-extend */
+   --sheet-header-bg, --sheet-header-extend, --sheet-side-tint, --sheet-side-tint-stacked, --sheet-side-tint-stacked-2 */
 
 .sheet-dialog {
   position: fixed;
@@ -109,6 +109,12 @@
   cursor: pointer;
 }
 
+/* iOS enlarges text in landscape depending on the layout, so freezing the page would resize it */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html:has(dialog.sheet-dialog[open]) {
   overflow: hidden;
 }
@@ -153,6 +159,38 @@ html.sheet-open .sheet-root__page {
   display: block;
   position: relative;
   top: var(--sheet-top);
+}
+
+/* Landscape without viewport-fit=cover: the strips beside the notch can only show the root background colour.
+   Give it the colour of the dimmed page and fade it together with the dim. (Transitions, not animations:
+   only a transition can act on an !important value.) */
+@media (orientation: landscape) {
+  html.sheet-open,
+  html.sheet-open body {
+    background-color: var(--sheet-side-tint, color-mix(in srgb, var(--sheet-page-bg, #fff) 50%, #000)) !important;
+  }
+  html.sheet-open:has(.sheet-dialog[open][data-stacked]:not([data-closing])),
+  html.sheet-open:has(.sheet-dialog[open][data-stacked]:not([data-closing])) body {
+    background-color: var(--sheet-side-tint-stacked, color-mix(in srgb, var(--sheet-page-bg, #fff) 40%, #000)) !important;
+  }
+  html.sheet-open:has(.sheet-dialog[open][data-stacked]:not([data-closing]) ~ .sheet-dialog[open][data-stacked]:not([data-closing])),
+  html.sheet-open:has(.sheet-dialog[open][data-stacked]:not([data-closing]) ~ .sheet-dialog[open][data-stacked]:not([data-closing])) body {
+    background-color: var(--sheet-side-tint-stacked-2, color-mix(in srgb, var(--sheet-page-bg, #fff) 32%, #000)) !important;
+  }
+  html.sheet-open:has(.sheet-dialog[data-sheet=''][data-closing]),
+  html.sheet-open:has(.sheet-dialog[data-sheet=''][data-closing]) body {
+    background-color: var(--sheet-page-bg, #fff) !important;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html.sheet-open,
+    html.sheet-open body {
+      transition: background-color var(--sheet-duration, 0.3s) ease-in-out 0.12s; /* same delay as the first dim */
+    }
+    html.sheet-open:has(.sheet-dialog[data-sheet='nested'], .sheet-dialog[data-closing]),
+    html.sheet-open:has(.sheet-dialog[data-sheet='nested'], .sheet-dialog[data-closing]) body {
+      transition-delay: 0s;
+    }
+  }
 }
 
 /* Opt in with data-sheet-header on a sticky header at the top of the page: a spare strip above it, off screen,
