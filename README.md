@@ -6,7 +6,7 @@ A full-screen dialog whose backdrop and content reach behind the iOS Safari stat
 
 **[Live demo](https://max60213.github.io/ios-safari-fullscreen-dialog/)** (open it on an iPhone)
 
-<img src="docs/demo.gif" alt="Opening, stacking, closing and scrolling" width="300">
+https://github.com/user-attachments/assets/ae367695-cb4b-45b2-9647-1d0200a87e59
 
 <img src="docs/dialog.png" alt="A long form" width="260"> <img src="docs/stacked.png" alt="Three stacked dialogs" width="260">
 
